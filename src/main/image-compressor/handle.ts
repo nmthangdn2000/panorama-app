@@ -110,7 +110,11 @@ export const compressImages = async (
     if (!existsSync(outputDir)) mkdirSync(outputDir, { recursive: true });
 
     const outputFileName = `${name}${suffix}${extname(inputPath).toLowerCase()}`;
-    const outputPath = join(outputDir, outputFileName);
+    let outputPath = join(outputDir, outputFileName);
+    // Prevent sharp "same file" error when input === output
+    if (outputPath === inputPath) {
+      outputPath = join(outputDir, `${name}-compressed${extname(inputPath).toLowerCase()}`);
+    }
 
     const jpegQ = preset === 'custom' ? customQuality : PRESET_QUALITY[preset].jpeg;
     const webpQ = preset === 'custom' ? customQuality : PRESET_QUALITY[preset].webp;
